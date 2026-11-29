@@ -1,0 +1,2 @@
+{"name":"alertafraude-movil","version":"1.0.0","private":true,"description":"AlertaFraude Móvil - proyecto RQY1101 (Duoc UC) para CiberSegura Chile",
+"dependencies":{"@capacitor/android":"^6.2.0","@capacitor/core":"^6.2.0"},"devDependencies":{"@capacitor/cli":"^6.2.0"}}

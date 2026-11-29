@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2a4a">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<title>AlertaFraude Móvil</title>
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--ink:#14213d;--mut:#5b6b82;--pri:#0b2a4a;--acc:#1f6feb;--ok:#117a3d;--okbg:#dff5e6;--warn:#8a5a00;--warnbg:#fff1cc;--bad:#a4161a;--badbg:#fde2e2;--line:#d7dee8}
+body.hc{--bg:#000;--card:#000;--ink:#fff;--mut:#e6e6e6;--pri:#000;--acc:#ffe600;--ok:#7dff9b;--okbg:#00200a;--warn:#ffe600;--warnbg:#2a2300;--bad:#ff8a8a;--badbg:#2a0000;--line:#fff}
+*{box-sizing:border-box}
+html{font-size:var(--fs,18px)}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+#app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--bg)}
+header{background:var(--pri);color:#fff;padding:.8rem 1rem;display:flex;align-items:center;gap:.6rem;position:sticky;top:0;z-index:5;border-bottom:2px solid var(--line)}
+header h1{font-size:1.1rem;margin:0;flex:1}
+header button{background:none;border:0;color:#fff;font-size:1.4rem;padding:.2rem .5rem;cursor:pointer}
+main{flex:1;padding:1rem 1rem 6rem}
+h2{font-size:1.25rem;margin:.2rem 0 .6rem}
+h3{font-size:1.05rem;margin:1rem 0 .4rem}
+p{line-height:1.45;margin:.4rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem;margin:.7rem 0}
+label{display:block;font-weight:bold;margin:.8rem 0 .25rem}
+input,select,textarea{width:100%;font-size:1rem;padding:.8rem;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-family:inherit}
+input:focus,select:focus,textarea:focus,button:focus{outline:3px solid var(--acc);outline-offset:2px}
+textarea{min-height:5.5rem}
+.btn{display:block;width:100%;font-size:1.05rem;font-weight:bold;padding:.95rem;border:0;border-radius:12px;background:var(--acc);color:#fff;cursor:pointer;margin:.7rem 0;text-align:center}
+body.hc .btn{color:#000}
+body.hc .btn.sec{background:#000;color:var(--acc);border-color:var(--acc)}
+body.hc .btn.bad{background:var(--bad);color:#000}
+body.hc a{color:var(--acc)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30;display:flex;align-items:center;justify-content:center;padding:1rem}.ov .box{background:var(--card);color:var(--ink);border:3px solid var(--acc);border-radius:14px;padding:1.1rem;max-width:380px;width:100%}
+body.hc header{background:#000;color:#fff}
+body.hc .mail{background:#000;color:#fff;border-color:var(--acc)}
+body.hc .toast{background:#000;color:#fff}
+body.hc .tag{color:#fff}
+body.hc .tag.seguro{color:var(--ok)}body.hc .tag.sospechoso{color:var(--warn)}body.hc .tag.fraude{color:var(--bad)}
+.btn.sec{background:var(--card);color:var(--acc);border:2px solid var(--acc)}
+.btn.bad{background:var(--bad);color:#fff}
+.btn.sm{display:inline-block;width:auto;padding:.5rem .9rem;font-size:.9rem;margin:.2rem .2rem .2rem 0}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);border-top:2px solid var(--line);display:flex;z-index:6}
+nav button{flex:1;background:none;border:0;padding:.55rem .1rem;color:var(--mut);font-size:.68rem;font-family:inherit;cursor:pointer}
+nav button span{display:block;font-size:1.35rem}
+nav button.on{color:var(--acc);font-weight:bold}
+.res{border-radius:14px;padding:1rem;margin:.8rem 0;border:3px solid}
+.res.seguro{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.res.sospechoso{background:var(--warnbg);border-color:var(--warn);color:var(--warn)}
+.res.fraude{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.res h2{margin:0 0 .3rem;font-size:1.4rem}
+.res ul{margin:.4rem 0 0 1.1rem;padding:0;color:var(--ink)}
+.tag{white-space:nowrap;display:inline-block;padding:.15rem .55rem;border-radius:99px;font-size:.75rem;font-weight:bold;border:1px solid var(--line);margin-right:.3rem}
+.tag.seguro{background:var(--okbg);color:var(--ok)}.tag.sospechoso{background:var(--warnbg);color:var(--warn)}.tag.fraude{background:var(--badbg);color:var(--bad)}
+.steps{display:flex;gap:.4rem;margin:.4rem 0 .8rem}.steps i{flex:1;height:7px;border-radius:4px;background:var(--line)}.steps i.on{background:var(--acc)}
+.mut{color:var(--mut);font-size:.85rem}
+.otp{display:flex;gap:.4rem}.otp input{text-align:center;font-size:1.5rem;padding:.6rem 0}
+.mail{background:#fffbe6;color:#333;border:2px dashed #c9a400;border-radius:10px;padding:.7rem;margin:.6rem 0;font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{border-bottom:1px solid var(--line);padding:.45rem .3rem;text-align:left;vertical-align:top}
+.bar{height:14px;background:var(--acc);border-radius:4px;margin:2px 0}
+.row{display:flex;gap:.5rem;align-items:center;justify-content:space-between}
+.toast{position:fixed;top:4.2rem;left:50%;transform:translateX(-50%);background:var(--pri);color:#fff;border:2px solid var(--acc);padding:.8rem 1rem;border-radius:12px;max-width:440px;width:92%;z-index:20;font-size:.9rem}
+a{color:var(--acc)}
+.offline{background:var(--warnbg);color:var(--warn);border:2px solid var(--warn);border-radius:10px;padding:.6rem .8rem;margin:0 0 .8rem;font-size:.85rem}
+.hero{text-align:center;padding:1.2rem 0}.hero .logo{font-size:3.4rem}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ===== Utilidades y almacenamiento ===== */
+const $=s=>document.querySelector(s);
+let _cfm=null;
+function ask(msg,yes,label){_cfm=yes;document.body.insertAdjacentHTML('beforeend','<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="box"><p style="font-size:1.05rem">'+msg+'</p><button class="btn bad" id="ovy">'+(label||'Sí, continuar')+'</button><button class="btn sec" id="ovn">Cancelar</button></div></div>');$('#ovn').onclick=()=>$('#ov').remove();$('#ovy').onclick=()=>{$('#ov').remove();const f=_cfm;_cfm=null;f&&f()};$('#ovn').focus()}
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>new Date().toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'});
+const COMUNAS=['Santiago','Providencia','Las Condes','Maipú','Puente Alto','La Florida','Ñuñoa','Valparaíso','Viña del Mar','Concepción','Temuco','Antofagasta','La Serena','Rancagua','Puerto Montt'];
+
+const SEED=[
+ {id:1,tipo:'dominio',valor:'bancochile-seguro.com',cat:'Phishing bancario',fecha:'10/11/2026',reportes:14},
+ {id:2,tipo:'dominio',valor:'bancoestado-verifica.net',cat:'Phishing bancario',fecha:'12/11/2026',reportes:9},
+ {id:3,tipo:'dominio',valor:'correos-chile-paquete.top',cat:'Falso seguimiento de paquete',fecha:'14/11/2026',reportes:6},
+ {id:4,tipo:'dominio',valor:'sii-devolucion.online',cat:'Falsa devolución de impuestos',fecha:'15/11/2026',reportes:11},
+ {id:5,tipo:'telefono',valor:'56955550101',cat:'Falso ejecutivo bancario',fecha:'11/11/2026',reportes:8},
+ {id:6,tipo:'telefono',valor:'56955550102',cat:'Estafa por WhatsApp (premio)',fecha:'13/11/2026',reportes:5},
+ {id:7,tipo:'cuenta',valor:'000123456789',cat:'Cuenta de destino de estafa (venta falsa)',fecha:'16/11/2026',reportes:4},
+ {id:8,tipo:'correo',valor:'soporte@banco-alerta-cl.com',cat:'Correo de phishing',fecha:'17/11/2026',reportes:7}
+];
+const ALERTAS=[
+ {id:1,comuna:'Santiago',titulo:'Falsos cobros de peaje por SMS',txt:'Circulan mensajes que piden pagar una deuda de TAG en un enlace. No lo abras: revisa tu cuenta en el sitio oficial.',fecha:'18/11/2026'},
+ {id:2,comuna:'Maipú',titulo:'Llamadas de supuesto ejecutivo bancario',txt:'Piden "validar" claves por teléfono. Tu banco nunca solicita claves ni códigos.',fecha:'19/11/2026'},
+ {id:3,comuna:'Valparaíso',titulo:'Ventas falsas en redes sociales',txt:'Cuentas nuevas piden transferencia previa y desaparecen. Usa medios de pago con respaldo.',fecha:'17/11/2026'},
+ {id:4,comuna:'Concepción',titulo:'Falso seguimiento de paquete',txt:'Enlaces que imitan a empresas de envío piden datos de tarjeta.',fecha:'20/11/2026'},
+ {id:5,comuna:'*',titulo:'Campaña nacional: falsa devolución de impuestos',txt:'El SII no pide datos bancarios por correo ni SMS.',fecha:'15/11/2026'}
+];
+const FICHAS=[
+ ['Tu banco nunca te pide la clave','Ningún banco solicita claves, códigos o tarjeta de coordenadas por teléfono, correo o SMS.'],
+ ['Desconfía de la urgencia','"Tu cuenta será bloqueada hoy" es una táctica para que actúes sin pensar. Detente y verifica por el canal oficial.'],
+ ['Revisa el enlace completo','Mira el dominio real. "bancochile-seguro.com" no es "bancochile.cl". Escríbelo tú mismo en el navegador.'],
+ ['Nunca compartas el código por mensaje','Los códigos de un solo uso (OTP) son personales. Quien te los pide quiere entrar a tu cuenta.'],
+ ['Compras entre personas','Prefiere pagos con respaldo y desconfía de quien exige transferir antes de mostrar el producto.'],
+ ['Si caíste','Llama a tu banco para bloquear, cambia claves y denuncia en la PDI (134) o Carabineros (133).']
+];
+const CONTACTOS=[['PDI (denuncias)','134','tel:134'],['Carabineros','133','tel:133'],['SERNAC','800 700 100','tel:800700100'],['CSIRT de Gobierno','csirt.gob.cl','https://csirt.gob.cl'],['Tu banco','Número al reverso de tu tarjeta','']];
+
+const S=LS.get('af_set',{hc:false,fs:18,comuna:'',push:true});
+let DB=LS.get('af_db',null); if(!DB){DB=SEED;LS.set('af_db',DB)}
+let REP=LS.get('af_rep',[]); let HIST=LS.get('af_hist',[]); let LOG=LS.get('af_log',[]); let ALR=LS.get('af_alr',ALERTAS);
+let USER=LS.get('af_user',null);
+function addHist(h){if(USER&&USER.guest)return;HIST.unshift(h);HIST=HIST.slice(0,100);saveAll()}
+const saveAll=()=>{LS.set('af_db',DB);LS.set('af_rep',REP);LS.set('af_hist',HIST);LS.set('af_log',LOG);LS.set('af_set',S);LS.set('af_alr',ALR)};
+const log=(a)=>{LOG.unshift({t:now(),a});LOG=LOG.slice(0,100);saveAll()};
+function applyPrefs(){document.body.classList.toggle('hc',!!S.hc);document.documentElement.style.setProperty('--fs',S.fs+'px')}
+
+/* ===== Motor de análisis de enlaces ===== */
+const LEGIT=['bancochile.cl','bancoestado.cl','santander.cl','bci.cl','itau.cl','scotiabank.cl','sii.cl','correos.cl','chilexpress.cl','claveunica.gob.cl','gob.cl','mercadolibre.cl','falabella.com','google.com','facebook.com','instagram.com','whatsapp.com','sernac.cl','pdichile.cl','carabineros.cl','duoc.cl','youtube.com','microsoft.com','apple.com'];
+const BRANDS=['bancochile','bancoestado','santander','bci','itau','scotiabank','sii','correos','chilexpress','claveunica','mercadolibre','falabella','paypal','netflix','sernac'];
+const BADTLD=['top','xyz','click','online','icu','shop','buzz','live','site','link','work','support','cfd'];
+const SHORT=['bit.ly','tinyurl.com','cutt.ly','t.ly','is.gd','goo.gl','ow.ly','rb.gy'];
+const KEYS=['verifica','seguro','clave','devolucion','premio','ganaste','paquete','bloqueo','actualiza','login','acceso','validar','urgente','cuenta'];
+function lev(a,b){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];}for(let j=1;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
+function regDomain(h){const p=h.split('.');if(p.length<=2)return h;const sl=['com','gob','co','org','net','edu'];if(p.length>=3&&p[p.length-1].length===2&&sl.includes(p[p.length-2]))return p.slice(-3).join('.');return p.slice(-2).join('.')}
+function analyze(raw){
+  let input=raw.trim(); if(!input) return null;
+  let u; try{u=new URL(/^[a-z]+:\/\//i.test(input)?input:'https://'+input)}catch(e){return {nivel:'sospechoso',score:3,motivos:['El texto no tiene formato de enlace válido. No lo abras sin verificarlo.'],host:input}}
+  const host=u.hostname.toLowerCase(), reg=regDomain(host), motivos=[]; let score=0;
+  const bl=DB.find(d=>d.tipo==='dominio'&&(host===d.valor||host.endsWith('.'+d.valor)));
+  if(bl){return {nivel:'fraude',score:10,host,motivos:['Está en la base de amenazas de CiberSegura Chile ('+esc(bl.cat)+', '+bl.reportes+' reportes).']}}
+  const legit=LEGIT.includes(reg)||LEGIT.some(l=>reg===l||host.endsWith('.'+l));
+  if(input.includes('@')&&/\/\/[^/]*@/.test(u.href)){score+=3;motivos.push('Contiene "@" antes del dominio: el destino real puede ser otro.')}
+  if(u.protocol!=='https:'){score+=2;motivos.push('No usa conexión segura (HTTPS).')}
+  if(/^\d{1,3}(\.\d{1,3}){3}$/.test(host)){score+=3;motivos.push('Usa una dirección IP en lugar de un nombre de dominio.')}
+  if(host.includes('xn--')){score+=3;motivos.push('Usa caracteres especiales que pueden imitar a otro sitio (punycode).')}
+  if(SHORT.includes(reg)){score+=2;motivos.push('Es un enlace acortado: oculta el destino real.')}
+  const tld=host.split('.').pop(); if(BADTLD.includes(tld)&&!legit){score+=2;motivos.push('Termina en ".'+tld+'", común en sitios fraudulentos.')}
+  if(!legit){
+    const label=reg.split('.')[0];
+    const brand=BRANDS.find(b=>host.includes(b)); if(brand){score+=3;motivos.push('Menciona a "'+brand+'" pero el dominio real es "'+reg+'", no el oficial.')}
+    const near=LEGIT.find(l=>{const a=label,b=l.split('.')[0];return a!==b&&Math.abs(a.length-b.length)<=2&&lev(a,b)<=2&&b.length>4});
+    if(near){score+=4;motivos.push('Se parece mucho a "'+near+'" (posible imitación).')}
+    const k=KEYS.filter(x=>host.includes(x)||u.pathname.toLowerCase().includes(x)); if(k.length){score+=Math.min(2,k.length);motivos.push('Incluye palabras de presión o verificación: '+k.slice(0,3).join(', ')+'.')}
+    if((host.match(/-/g)||[]).length>=2){score+=1;motivos.push('Tiene varios guiones en el dominio.')}
+    if(host.split('.').length>=4){score+=1;motivos.push('Tiene muchos subdominios.')}
+  }
+  if(u.href.length>120){score+=1;motivos.push('Enlace muy largo.')}
+  let nivel=score>=5?'fraude':score>=2?'sospechoso':'seguro';
+  if(legit&&score<2){nivel='seguro';motivos.unshift('El dominio "'+reg+'" corresponde a un sitio conocido y usa HTTPS.')}
+  if(nivel==='seguro'&&!legit&&!motivos.length)motivos.push('No se detectaron señales de riesgo conocidas. Esto no garantiza que el sitio sea confiable.');
+  return {nivel,score,motivos,host};
+}
+function lookup(q){
+  q=q.trim().toLowerCase(); if(!q)return null;
+  const digits=q.replace(/\D/g,'');
+  return DB.filter(d=>{
+    if(d.tipo==='telefono'&&digits.length>=8)return d.valor.endsWith(digits.slice(-9));
+    if(d.tipo==='cuenta'&&digits.length>=6)return d.valor.replace(/^0+/,'')===digits.replace(/^0+/,'');
+    if(d.tipo==='correo')return d.valor===q||q.endsWith('@'+d.valor.split('@')[1]);
+    if(d.tipo==='dominio')return q.includes(d.valor);
+    return false});
+}
+
+/* ===== Estado de la vista ===== */
+let route=USER?'scan':'welcome', ctx={}, adminOn=false, toastT;
+function toast(msg){clearTimeout(toastT);let t=$('.toast');if(t)t.remove();document.body.insertAdjacentHTML('beforeend','<div class="toast" role="status">'+msg+'</div>');toastT=setTimeout(()=>{const x=$('.toast');x&&x.remove()},6000)}
+function go(r,c){route=r;ctx=c||{};render();window.scrollTo(0,0)}
+const TABS=[['scan','🔍','Escanear'],['search','📞','Buscar'],['report','🚩','Reportar'],['alerts','🔔','Alertas'],['more','☰','Más']];
+function shell(title,body,opt={}){
+  const back=opt.back?'<button aria-label="Volver" onclick="go(\''+opt.back+'\')">←</button>':'';
+  const nav=opt.nonav?'':'<nav aria-label="Principal">'+TABS.map(t=>'<button class="'+(route===t[0]||(t[0]==='more'&&['more','hist','edu','contacts','ajustes','admin','premium','checkout'].includes(route))?'on':'')+'" onclick="go(\''+t[0]+'\')"><span>'+t[1]+'</span>'+t[2]+'</button>').join('')+'</nav>';
+  const off=navigator.onLine?'':'<div class="offline" role="status">📴 <b>Modo sin conexión.</b> Puedes verificar y buscar con la base guardada en tu teléfono. Tus reportes quedan en cola y se envían al reconectarte.</div>';
+  return '<header>'+back+'<h1>'+title+'</h1></header><main>'+off+body+'</main>'+nav;
+}
+
+function enterGuest(){USER={email:'Invitado',guest:true};go('scan');toast('Modo invitado: no se crea cuenta ni se guarda historial.')}
+/* ===== Pantallas ===== */
+const V={};
+V.welcome=()=>shell('AlertaFraude Móvil','<div class="hero"><div class="logo" aria-hidden="true">🛡️</div><h2>Verifica antes de confiar</h2><p>Revisa enlaces, números y cuentas sospechosas en menos de 3 segundos y reporta fraudes para proteger a tu comunidad.</p></div><button class="btn" onclick="go(\'consent\')">Crear cuenta</button><button class="btn sec" onclick="enterGuest()">Entrar sin cuenta (invitado)</button><p class="mut" style="text-align:center">Modo invitado: sin registro, sin historial y funciona también sin conexión.</p><p class="mut" style="text-align:center">Un proyecto para CiberSegura Chile</p>',{nonav:1});
+V.consent=()=>shell('Tu privacidad','<div class="card"><h3>Qué datos usamos</h3><p>• Tu correo, para crear tu cuenta.<br>• Los enlaces, números y capturas que tú decides verificar o reportar.<br>• Tu comuna, solo si la indicas, para mostrarte alertas de tu zona.</p><h3>Qué no hacemos</h3><p>No leemos tus mensajes, ni tus contactos, ni tu galería. Cumplimos la Ley 19.628 y la Ley 21.719. Puedes borrar tus datos desde Más › Ajustes.</p></div><label style="display:flex;gap:.6rem;font-weight:normal"><input type="checkbox" id="ck" style="width:auto"> Acepto el tratamiento de mis datos para usar la aplicación.</label><button class="btn" onclick="if(!$(\'#ck\').checked){toast(\'Debes aceptar para continuar.\');return}go(\'email\')">Continuar</button>',{back:'welcome',nonav:1});
+V.email=()=>shell('Crea tu cuenta','<label for="em">Correo electrónico</label><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="nombre@correo.cl"><p class="mut">Te enviaremos un código de 6 dígitos para verificar que eres tú.</p><button class="btn" onclick="sendOtp()">Enviar código</button><button class="btn sec" onclick="enterGuest()">Continuar sin cuenta (modo invitado)</button><p class="mut">En modo invitado no se guarda historial y puedes usar la app sin conexión. Algunas funciones, como Premium, requieren cuenta.</p><p class="mut">Demostración: sin servidor de correo, el mensaje se simula en pantalla.</p>',{back:'consent',nonav:1});
+function sendOtp(){const em=$('#em').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Ingresa un correo válido.');return}
+  const code=String(Math.floor(100000+Math.random()*900000));LS.set('af_otp',{em,code,exp:Date.now()+5*60000,tries:0});go('otp',{em,code})}
+V.otp=()=>{const o=LS.get('af_otp',{});return shell('Verifica tu correo','<p>Enviamos un código a <b>'+esc(o.em)+'</b>. Vence en 5 minutos.</p><div class="mail" aria-live="polite">📧 <b>Bandeja simulada</b><br>Tu código AlertaFraude es <b style="font-size:1.2rem;letter-spacing:.2rem">'+esc(o.code)+'</b>. Nunca lo compartas.</div><div class="otp">'+[0,1,2,3,4,5].map(i=>'<input maxlength="1" inputmode="numeric" aria-label="Dígito '+(i+1)+'" id="o'+i+'" oninput="otpIn('+i+')" onkeydown="otpKey(event,'+i+')">').join('')+'</div><button class="btn" onclick="checkOtp()">Verificar</button><button class="btn sec" onclick="sendOtpAgain()">Reenviar código</button>',{back:'email',nonav:1})};
+function otpIn(i){const e=$('#o'+i);e.value=e.value.replace(/\D/g,'');if(e.value&&i<5)$('#o'+(i+1)).focus();}
+function otpKey(ev,i){if(ev.key==='Backspace'&&!$('#o'+i).value&&i>0)$('#o'+(i-1)).focus()}
+function sendOtpAgain(){const o=LS.get('af_otp',{});o.code=String(Math.floor(100000+Math.random()*900000));o.exp=Date.now()+5*60000;o.tries=0;LS.set('af_otp',o);go('otp');toast('Enviamos un código nuevo.')}
+function checkOtp(){const o=LS.get('af_otp',{});const v=[0,1,2,3,4,5].map(i=>$('#o'+i).value).join('');
+  if(Date.now()>o.exp){toast('El código venció. Pide uno nuevo.');return}
+  if(o.tries>=3){toast('Demasiados intentos. Pide un código nuevo.');return}
+  if(v!==o.code){o.tries++;LS.set('af_otp',o);toast('Código incorrecto. Intentos restantes: '+(3-o.tries));return}
+  USER={email:o.em,desde:now()};LS.set('af_user',USER);log('Alta de usuario '+o.em);go('scan');toast('¡Cuenta verificada!')}
+
+V.scan=()=>{const r=ctx.res,m=ctx.mode||'url';
+ const tabs='<div style="display:flex;gap:.5rem;margin-bottom:.4rem"><button class="btn sm '+(m==='url'?'':'sec')+'" style="flex:1" onclick="go(\'scan\',{mode:\'url\'})">Enlace</button><button class="btn sm '+(m==='msg'?'':'sec')+'" style="flex:1" onclick="go(\'scan\',{mode:\'msg\'})">Mensaje o texto</button></div>';
+ const form=m==='url'?'<label for="url">Pega el enlace sospechoso</label><input id="url" type="text" inputmode="url" autocapitalize="off" placeholder="https://…" value="'+esc(ctx.q||'')+'" onkeydown="if(event.key===\'Enter\')doScan()"><button class="btn" onclick="doScan()">Verificar ahora</button><button class="btn sec" onclick="pasteUrl()">Pegar desde el portapapeles</button>':
+ '<label for="msg">Pega el mensaje, SMS o correo sospechoso</label><textarea id="msg" placeholder="Ej.: URGENTE: su cuenta será bloqueada. Ingrese su clave en http://…">'+esc(ctx.q||'')+'</textarea><button class="btn" onclick="doScanMsg()">Analizar mensaje</button>';
+ return shell('Verificar',tabs+form+(r?resultHTML(r,ctx.q,ctx.ms):'<div class="card"><p class="mut">Prueba con: <a href="#" onclick="ex(\'https://bancochile-seguro.com/login\');return false">bancochile-seguro.com/login</a> · <a href="#" onclick="ex(\'https://www.bancochile.cl\');return false">www.bancochile.cl</a> · <a href="#" onclick="ex(\'http://bit.ly/3xYz\');return false">bit.ly/3xYz</a></p></div>'))};
+function analyzeMsg(t){const motivos=[];let score=0;
+ const urls=(t.match(/(?:https?:\/\/|www\.)[^\s]+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)+\/[^\s]*/gi)||[]);
+ urls.forEach(u=>{const r=analyze(u.replace(/[.,;)]+$/,''));if(r&&r.nivel!=='seguro'){motivos.push('Enlace "'+esc(u.slice(0,50))+'": '+r.motivos[0]);score+=r.nivel==='fraude'?5:2}});
+ const L=t.toLowerCase();
+ [[/urgente|inmediat|hoy mismo|último aviso|24 horas|bloquead|suspendid|expira/,2,'Crea urgencia o amenaza con bloquear tu cuenta.'],[/clave|contraseña|código|cvv|coordenadas|token|número de tarjeta/,3,'Pide datos sensibles (claves, códigos o datos de tarjeta).'],[/ganaste|premio|sorteo|felicitaciones|ganador/,3,'Ofrece un premio o sorteo que no pediste.'],[/transfer|depósito|deposita|multa|deuda|pago pendiente/,2,'Pide dinero o menciona deudas.']].forEach(([re,sc,msg])=>{if(re.test(L)){score+=sc;motivos.push(msg)}});
+ if(/banco|bancoestado|santander|\bsii\b|correos|chilexpress|sernac|\bpdi\b/.test(L)&&score>0){motivos.push('Dice venir de una institución conocida: verifícalo por su canal oficial.')}
+ const nivel=score>=5?'fraude':score>=2?'sospechoso':'seguro';
+ if(!motivos.length)motivos.push('No se detectaron señales de riesgo conocidas en el texto. Esto no garantiza que sea confiable.');
+ return {nivel,score,motivos}}
+function doScanMsg(){const q=$('#msg').value;if(!q.trim()){toast('Pega un mensaje.');return}const t0=performance.now();const r=analyzeMsg(q);const ms=Math.max(1,Math.round(performance.now()-t0));
+ addHist({t:now(),tipo:'Mensaje',q:q.trim().slice(0,120),nivel:r.nivel});go('scan',{mode:'msg',q:q.trim(),res:r,ms})}
+function ex(u){go('scan',{q:u,mode:'url'});setTimeout(doScan,0)}
+async function pasteUrl(){try{const t=await navigator.clipboard.readText();$('#url').value=t}catch(e){toast('No se pudo leer el portapapeles. Pega el texto manualmente.')}}
+function resultHTML(r,q,ms){const T={seguro:['✅ Parece seguro','No encontramos señales de riesgo.'],sospechoso:['⚠️ Sospechoso','Hay señales de alerta. No ingreses datos.'],fraude:['⛔ Posible fraude','No lo abras ni entregues datos.']}[r.nivel];
+  return '<div class="res '+r.nivel+'" role="alert"><h2>'+T[0]+'</h2><p style="color:var(--ink)"><b>'+T[1]+'</b></p><ul>'+r.motivos.map(m=>'<li>'+m+'</li>').join('')+'</ul><p class="mut" style="margin-top:.6rem">Verificado en '+ms+' ms (límite: 3 s)'+(navigator.onLine?'':' · análisis local sin conexión')+'</p></div>'+
+  '<button class="btn sm" onclick="shareRes()">Compartir veredicto</button><button class="btn sm sec" onclick="go(\'report\',{dato:\''+esc(q).replace(/\'/g,'')+'\',tipo:\'Sitio web\'})">Reportar este enlace</button>'}
+function doScan(){const q=$('#url').value;const t0=performance.now();const r=analyze(q);if(!r){toast('Ingresa un enlace.');return}
+  const ms=Math.max(1,Math.round(performance.now()-t0));addHist({t:now(),tipo:'Enlace',q:q.trim(),nivel:r.nivel});go('scan',{mode:'url',q:q.trim(),res:r,ms})}
+async function shareRes(){const r=ctx.res;const txt='AlertaFraude Móvil: "'+ctx.q+'" → '+r.nivel.toUpperCase()+'. '+r.motivos[0];
+  try{if(navigator.share){await navigator.share({title:'AlertaFraude',text:txt})}else{await navigator.clipboard.writeText(txt);toast('Veredicto copiado al portapapeles.')}}catch(e){}}
+
+V.search=()=>{const r=ctx.found;return shell('Buscar número o cuenta','<label for="qs">Teléfono, cuenta bancaria, correo o sitio</label><input id="qs" type="text" placeholder="+56 9 5555 0101" value="'+esc(ctx.q||'')+'" onkeydown="if(event.key===\'Enter\')doSearch()"><button class="btn" onclick="doSearch()">Buscar en la base</button>'+
+ (r===undefined?'<div class="card"><p class="mut">Ejemplos de la demostración: <a href="#" onclick="exs(\'+56 9 5555 0101\');return false">+56 9 5555 0101</a> · <a href="#" onclick="exs(\'000123456789\');return false">000123456789</a></p></div>':
+ r.length?r.map(d=>'<div class="res fraude"><h2>⛔ Reportado '+d.reportes+' veces</h2><p style="color:var(--ink)"><b>'+esc(d.cat)+'</b><br>Tipo: '+d.tipo+' · Registrado: '+d.fecha+'</p></div>').join(''):'<div class="res sospechoso"><h2>Sin reportes</h2><p style="color:var(--ink)">No hay reportes de este dato en nuestra base. Eso no garantiza que sea seguro: si algo te presiona o te pide dinero o claves, desconfía.</p></div>')+'<button class="btn sec" onclick="go(\'report\')">Reportar un fraude</button>')};
+function exs(q){go('search',{q});doSearch()}
+function doSearch(){const q=$('#qs').value;if(!q.trim()){toast('Ingresa un dato para buscar.');return}const f=lookup(q);addHist({t:now(),tipo:'Búsqueda',q:q.trim(),nivel:f.length?'fraude':'sospechoso'});go('search',{q:q.trim(),found:f})}
+
+V.report=()=>{const st=ctx.step||1;const d=ctx.data||{tipo:ctx.tipo||'',dato:ctx.dato||'',comuna:S.comuna||'',desc:'',img:''};ctx.data=d;
+ const bar='<div class="steps" aria-label="Paso '+st+' de 3">'+[1,2,3].map(i=>'<i class="'+(i<=st?'on':'')+'"></i>').join('')+'</div>';
+ let b;
+ if(st===1)b='<h3>Paso 1 de 3 · ¿Qué tipo de intento fue?</h3><select id="rt" aria-label="Tipo"><option value="">Selecciona…</option>'+['Sitio web','SMS o mensaje','Llamada telefónica','WhatsApp','Correo electrónico','Venta falsa en redes'].map(o=>'<option'+(d.tipo===o?' selected':'')+'>'+o+'</option>').join('')+'</select><button class="btn" onclick="repNext(1)">Siguiente</button>';
+ if(st===2)b='<h3>Paso 2 de 3 · Datos del intento</h3><label for="rd">Enlace, teléfono, cuenta o correo</label><input id="rd" value="'+esc(d.dato)+'"><label for="rc">Tu comuna</label><select id="rc"><option value="">Selecciona…</option>'+COMUNAS.map(c=>'<option'+(d.comuna===c?' selected':'')+'>'+c+'</option>').join('')+'</select><button class="btn" onclick="repNext(2)">Siguiente</button><button class="btn sec" onclick="ctx.step=1;render()">Atrás</button>';
+ if(st===3)b='<h3>Paso 3 de 3 · Detalle (opcional)</h3><label for="rde">¿Qué pasó?</label><textarea id="rde" placeholder="Describe brevemente el mensaje o la llamada">'+esc(d.desc)+'</textarea><label for="rf">Captura de pantalla (opcional)</label><input id="rf" type="file" accept="image/*" onchange="repImg(this)">'+(d.img?'<p class="mut">✔ Captura adjunta</p>':'')+'<button class="btn" onclick="repSend()">Enviar reporte</button><button class="btn sec" onclick="ctx.step=2;render()">Atrás</button>';
+ if(st===4)b='<div class="res seguro"><h2>'+(ctx.queued?'🕓 Reporte en cola':'✅ Reporte enviado')+'</h2><p style="color:var(--ink)">Folio <b>'+esc(ctx.folio)+'</b>. '+(ctx.queued?'Se enviará automáticamente cuando vuelva la conexión.':'Un analista de CiberSegura lo revisará. Gracias por proteger a tu comunidad.')+'</p></div><button class="btn" onclick="go(\'report\')">Nuevo reporte</button>';
+ return shell('Reportar fraude',(st<4?bar:'')+b)};
+function repNext(s){const d=ctx.data;if(s===1){d.tipo=$('#rt').value;if(!d.tipo){toast('Selecciona el tipo.');return}ctx.step=2}else{d.dato=$('#rd').value.trim();d.comuna=$('#rc').value;if(!d.dato){toast('Ingresa el dato a reportar.');return}if(!d.comuna){toast('Selecciona tu comuna.');return}ctx.step=3}render()}
+function repImg(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=e=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');const k=Math.min(1,480/im.width);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ctx.data.img=c.toDataURL('image/jpeg',.6);toast('Captura adjunta.')};im.src=e.target.result};rd.readAsDataURL(f)}
+function repSend(){const d=ctx.data;d.desc=($('#rde')||{value:d.desc}).value;const folio='AF-'+String(REP.length+1).padStart(4,'0');
+  const q=!navigator.onLine;REP.unshift({folio,...d,fecha:now(),estado:q?'En cola':'Pendiente',usuario:USER?USER.email:''});saveAll();if(q)toast('Sin conexión: tu reporte quedó en cola y se enviará al reconectarte.');
+  const f=lookup(d.dato);if(f.length){f[0].reportes++;saveAll()}
+  ctx.folio=folio;ctx.queued=q;ctx.step=4;render()}
+
+V.alerts=()=>{const mine=ALR.filter(a=>a.comuna==='*'||a.comuna===S.comuna);const other=ALR.filter(a=>!(a.comuna==='*'||a.comuna===S.comuna));
+ const card=a=>'<div class="card"><span class="tag">'+(a.comuna==='*'?'Nacional':esc(a.comuna))+'</span><span class="mut">'+a.fecha+'</span><h3 style="margin-top:.3rem">'+esc(a.titulo)+'</h3><p>'+esc(a.txt)+'</p></div>';
+ return shell('Alertas de tu zona','<label for="cm">Tu comuna</label><select id="cm" onchange="S.comuna=this.value;saveAll();render()"><option value="">Sin definir</option>'+COMUNAS.map(c=>'<option'+(S.comuna===c?' selected':'')+'>'+c+'</option>').join('')+'</select>'+
+ '<label style="display:flex;gap:.6rem;font-weight:normal;margin-top:.8rem"><input type="checkbox" style="width:auto" '+(S.push?'checked':'')+' onchange="S.push=this.checked;saveAll();if(this.checked)askPush()"> Recibir notificaciones de alertas de mi comuna</label>'+
+ '<h3>Para ti</h3>'+(mine.length?mine.map(card).join(''):'<p class="mut">No hay alertas para tu comuna.</p>')+'<h3>Otras zonas</h3>'+other.map(card).join('')+'<button class="btn sec" onclick="testPush()">Probar notificación</button>')};
+function askPush(){if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}
+function testPush(){const a=ALR.find(x=>x.comuna===S.comuna)||ALR[0];if('Notification' in window&&Notification.permission==='granted'&&S.push){new Notification('AlertaFraude · '+a.titulo,{body:a.txt})}else toast('🔔 <b>'+esc(a.titulo)+'</b><br>'+esc(a.txt))}
+
+V.more=()=>shell('Más opciones',[['hist','🕘','Historial de verificaciones'],['edu','📚','Aprende a protegerte'],['contacts','☎️','Contactos de emergencia'],['ajustes','⚙️','Accesibilidad y ajustes'],['premium','⭐','Plan Premium (monitoreo de marca)'],['adminlogin','🧑‍💼','Panel de analistas']].map(x=>'<button class="btn sec" style="text-align:left" onclick="go(\''+x[0]+'\')">'+x[1]+' &nbsp;'+x[2]+'</button>').join(''));
+V.hist=()=>USER&&USER.guest?shell('Historial','<div class="card"><p>En modo invitado no se guarda historial.</p><button class="btn" onclick="go(\'consent\')">Crear cuenta</button></div>',{back:'more'}):shell('Historial','<div class="row"><p class="mut">Se guarda solo en este teléfono.</p>'+(HIST.length?'<button class="btn sm sec" onclick="HIST=[];saveAll();render()">Borrar</button>':'')+'</div>'+(HIST.length?'<div class="card">'+HIST.map(h=>'<div style="padding:.5rem 0;border-bottom:1px solid var(--line)"><span class="tag '+h.nivel+'">'+(h.nivel==='fraude'?'Fraude':h.nivel==='sospechoso'?'Sospechoso':'Seguro')+'</span><span class="mut">'+h.tipo+' · '+h.t+'</span><br><span style="word-break:break-all">'+esc(h.q)+'</span></div>').join('')+'</div>':'<div class="card"><p>Aún no has verificado nada.</p></div>'),{back:'more'});
+V.edu=()=>shell('Aprende a protegerte',FICHAS.map(f=>'<div class="card"><h3 style="margin-top:0">'+f[0]+'</h3><p>'+f[1]+'</p></div>').join(''),{back:'more'});
+V.contacts=()=>shell('Contactos de emergencia','<p class="mut">Disponible sin conexión.</p>'+CONTACTOS.map(c=>'<div class="card"><b>'+c[0]+'</b><br>'+(c[2]?'<a href="'+c[2]+'" style="font-size:1.2rem">'+c[1]+'</a>':c[1])+'</div>').join(''),{back:'more'});
+V.ajustes=()=>shell('Accesibilidad y ajustes','<div class="card"><h3 style="margin-top:0">Texto</h3><button class="btn sm sec" onclick="S.fs=Math.max(14,S.fs-2);saveAll();applyPrefs()" aria-label="Reducir texto">A−</button><button class="btn sm sec" onclick="S.fs=Math.min(28,S.fs+2);saveAll();applyPrefs()" aria-label="Aumentar texto">A+</button><button class="btn sm sec" onclick="S.fs=18;saveAll();applyPrefs()">Restablecer</button>'+
+ '<h3>Contraste</h3><label style="display:flex;gap:.6rem;font-weight:normal"><input type="checkbox" style="width:auto" '+(S.hc?'checked':'')+' onchange="S.hc=this.checked;saveAll();applyPrefs();render()"> Modo de alto contraste</label></div>'+
+ '<div class="card"><h3 style="margin-top:0">Modo sin conexión</h3><p><b>Estado:</b> '+(navigator.onLine?'con conexión':'sin conexión')+'<br><b>Base de amenazas actualizada:</b> '+esc(LS.get('af_sync','—'))+'</p><p class="mut">Sin conexión funcionan: verificar enlaces y mensajes, buscar en la base guardada, contactos de emergencia, fichas educativas, historial y alertas ya recibidas. Los reportes se guardan en cola y se envían al reconectarte.</p></div><div class="card"><h3 style="margin-top:0">Seguridad</h3><label style="display:flex;gap:.6rem;font-weight:normal"><input type="checkbox" style="width:auto" '+(S.bio?'checked':'')+(USER&&USER.guest?' disabled':'')+' onchange="enableBio(this.checked)"> Bloquear la app con huella o rostro (experimental)</label></div><div class="card"><h3 style="margin-top:0">Mis datos</h3><p class="mut">Sesión: '+esc(USER?USER.email:'')+'</p>'+(USER&&USER.guest?'<button class="btn sm" onclick="go(\'consent\')">Crear cuenta</button><button class="btn sm sec" onclick="USER=null;go(\'welcome\')">Salir del modo invitado</button>':'')+'<button class="btn bad" onclick="ask(\'¿Borrar todos tus datos de este teléfono? Se eliminarán tu cuenta, historial y reportes.\',()=>{localStorage.clear();location.reload()},\'Sí, borrar mis datos\')">Borrar mis datos</button></div>',{back:'more'});
+
+
+/* ===== Premium (HU15a / HU15b) ===== */
+let P=LS.get('af_prem',{on:false,marcas:[]});
+V.premium=()=>{if(USER&&USER.guest)return shell('Plan Premium','<div class="card"><h3 style="margin-top:0">Requiere cuenta</h3><p>El plan Premium y el monitoreo de marca necesitan una cuenta verificada.</p><button class="btn" onclick="go(\'consent\')">Crear cuenta</button></div>',{back:'more'});const alerts=[];P.marcas.forEach(m=>{DB.filter(d=>d.tipo==='dominio'&&d.valor.includes(m.toLowerCase().replace(/\s+/g,''))).forEach(d=>alerts.push({m,d}))});
+ if(!P.on){const t=ctx.tipo||'empresa';const cards=[1,3,6,12].map(n=>{const tot=PLANES[t][n],pm=Math.round(tot/n),ah=Math.round((1-tot/(PLANES[t][1]*n))*100);return '<div class="card" style="'+(n===12?'border:3px solid var(--acc)':'')+'"><div class="row"><b>'+(n===1?'1 mes':n+' meses')+'</b><b>'+money(tot)+'</b></div><p class="mut" style="margin:.3rem 0 .6rem">'+money(pm)+' por mes'+(ah?' · Ahorras '+ah+' %':'')+(n===12?' · Más conveniente':'')+'</p><button class="btn'+(n===12?'':' sec')+'" onclick="go(\'checkout\',{tipo:\''+t+'\',n:'+n+'})">Elegir '+(n===1?'1 mes':n+' meses')+'</button></div>'}).join('');
+ return shell('Plan Premium','<div class="card"><h3 style="margin-top:0">Gratis</h3><p>Verificar enlaces y mensajes, buscar números, reportar y recibir alertas.</p></div><h3>Premium · monitoreo de marca</h3><p>Todo lo gratuito más monitoreo de tu marca: te avisamos si aparece un sitio que la imita.</p><label>¿Para quién es el plan?</label><div style="display:flex;gap:.5rem"><button class="btn sm '+(t==='empresa'?'':'sec')+'" style="flex:1" aria-pressed="'+(t==='empresa')+'" onclick="ctx.tipo=\'empresa\';render()">🏢 Empresa / PyME</button><button class="btn sm '+(t==='persona'?'':'sec')+'" style="flex:1" aria-pressed="'+(t==='persona')+'" onclick="ctx.tipo=\'persona\';render()">👤 Persona natural</button></div><h3>Elige cuánto tiempo contratar</h3>'+cards+'<p class="mut">Valores de ejemplo. Demostración: se completa un contrato simulado y no se cobra nada.</p>',{back:'more'})}
+ return shell('Premium · Monitoreo de marca','<div class="res seguro"><h2>✅ Premium activo</h2><p style="color:var(--ink)">'+esc(P.tipo||'')+' · '+esc(P.empresa||'')+' · RUT '+esc(P.rut||'')+'<br>Contrato '+esc(P.contrato||'')+' · '+esc(String(P.plazo||''))+' mes(es) · '+esc(P.inicio||'')+' a '+esc(P.termino||'')+'<br>Total '+money(P.total||0)+' · Pago: '+(P.last4?esc(P.marca)+' terminada en '+esc(P.last4):esc(P.metodo||'')+' (pendiente de confirmación)')+'</p></div><p>Registra el nombre de tu empresa o sitio. Te alertaremos si se detecta un dominio que la imite.</p><label for="mk">Nombre de tu empresa o sitio</label><input id="mk" placeholder="Ej.: miempresa"><button class="btn" onclick="addMarca()">Agregar al monitoreo</button><h3>Marcas monitoreadas</h3>'+(P.marcas.length?P.marcas.map((m,i)=>'<div class="row card"><b>'+esc(m)+'</b><button class="btn sm sec" onclick="P.marcas.splice('+i+',1);LS.set(\'af_prem\',P);render()">Quitar</button></div>').join(''):'<p class="mut">Aún no monitoreas ninguna marca.</p>')+'<h3>Alertas de suplantación</h3>'+(alerts.length?alerts.map(a=>'<div class="res fraude"><h2 style="font-size:1.1rem">⛔ '+esc(a.d.valor)+'</h2><p style="color:var(--ink)">Imita a "'+esc(a.m)+'". '+esc(a.d.cat)+'.</p></div>').join(''):'<p class="mut">Sin alertas por ahora.</p>')+'<button class="btn sec" onclick="P.on=false;LS.set(\'af_prem\',P);render()">Cancelar suscripción</button>',{back:'more'})};
+function validRut(r){r=String(r).replace(/[^0-9kK]/g,'').toUpperCase();if(r.length<8||r.length>9)return false;const b=r.slice(0,-1),d=r.slice(-1);let sum=0,m=2;for(let i=b.length-1;i>=0;i--){sum+=+b[i]*m;m=m===7?2:m+1}const e=11-(sum%11);const dv=e===11?'0':e===10?'K':String(e);return dv===d}
+function fmtRut(v){v=v.replace(/[^0-9kK]/g,'').toUpperCase().slice(0,9);if(v.length<2)return v;const b=v.slice(0,-1).replace(/\B(?=(\d{3})+(?!\d))/g,'.');return b+'-'+v.slice(-1)}
+function luhn(n){n=n.replace(/\D/g,'');if(n.length<13||n.length>19)return false;let s=0,alt=false;for(let i=n.length-1;i>=0;i--){let d=+n[i];if(alt){d*=2;if(d>9)d-=9}s+=d;alt=!alt}return s%10===0}
+function brand(n){n=n.replace(/\D/g,'');return /^4/.test(n)?'Visa':/^(5[1-5]|2[2-7])/.test(n)?'Mastercard':/^3[47]/.test(n)?'American Express':'Tarjeta'}
+const PLANES={empresa:{1:9990,3:26990,6:50990,12:95990},persona:{1:4990,3:13490,6:25490,12:47990}};
+function money(n){return '$'+n.toLocaleString('es-CL')}
+function isoD(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function ctrCalc(){const n=ctx.n||12,s=$('#ci').value;$('#ctot').value=money(PLANES[ctx.tipo||'empresa'][n]);if(s){const d=new Date(s+'T12:00:00'),dd=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(dd,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));$('#cf').value=isoD(d)}else $('#cf').value=''}
+function payToggle(){const t=($('input[name=pm]:checked')||{}).value==='Tarjeta';$('#cardbox').style.display=t?'block':'none'}
+function secH(t){return '<div style="background:var(--line);text-align:center;font-weight:bold;padding:.55rem;border-radius:6px;margin:1.3rem 0 .4rem">'+t+'</div>'}
+function fld(id,lab,ph,extra){return '<label for="'+id+'">'+lab+'</label><input id="'+id+'" placeholder="'+(ph||'')+'" '+(extra||'')+'>'}
+V.checkout=()=>{const hoy=isoD(new Date());const T=ctx.tipo||'empresa',N=ctx.n||12,E=T==='empresa';
+ const h=shell('Contrato de servicio','<h2 style="text-align:center;margin:.2rem 0">CONTRATO DE SERVICIO</h2><p class="mut" style="text-align:center;margin:0">Plan Premium '+(E?'Empresa / PyME':'Persona natural')+' · '+(N===1?'1 mes':N+' meses')+' · AlertaFraude Móvil</p><div class="mail">🧪 <b>Contrato de demostración.</b> No tiene validez legal, no se procesa ningún cobro y la tarjeta no se guarda: solo quedan la marca y los últimos 4 dígitos. Para la demostración puedes autocompletarlo con el botón de datos de prueba.</div>'
+ +secH('Proveedor del servicio')+'<div class="card"><b>CiberSegura Chile SpA</b> <span class="mut">(empresa ficticia del caso)</span><br>Representante: Equipo AlertaFraude<br>Dirección: Santiago, Chile<br>Correo: contacto@cibersegura.cl · Teléfono: +56 2 2345 6789</div>'
+ +secH('Cliente')+(E?fld('kb','Razón social','Mi Empresa SpA','autocomplete="organization"')+fld('kr','RUT de la empresa','76.123.456-K','inputmode="text" oninput="this.value=fmtRut(this.value)"')+fld('kg','Giro comercial','Ej.: Comercio minorista'):fld('kb','Nombre completo','Nombre y apellidos','autocomplete="name"')+fld('kr','RUT','12.345.678-5','inputmode="text" oninput="this.value=fmtRut(this.value)"'))+fld('kd','Dirección','Calle, número'+(E?', oficina':', depto.'))+'<label for="kc">Comuna</label><select id="kc"><option value="">Selecciona…</option>'+COMUNAS.map(c=>'<option>'+c+'</option>').join('')+'</select>'+fld('km',E?'Correo de facturación':'Correo',E?'facturacion@empresa.cl':'tucorreo@mail.cl','type="email"')+fld('kt','Teléfono','+56 9 1234 5678','inputmode="tel"')+(E?fld('kn','Representante legal','Nombre y apellido','autocomplete="name"')+fld('kk','RUT del representante','12.345.678-5','inputmode="text" oninput="this.value=fmtRut(this.value)"'):'')
+ +secH('Detalles del servicio')+'<label for="ks">Servicios contratados</label><textarea id="ks" rows="6" readonly>Verificación ilimitada de enlaces y mensajes\nMonitoreo de marca (HU15b): alerta si aparece un dominio que imite a tu empresa\nAlertas de amenazas por comuna\nSoporte por correo</textarea>'
+ +'<label for="cp">Plan elegido</label><div class="row"><input id="cp" readonly value="'+(N===1?'1 mes':N+' meses')+' · '+(E?'Empresa / PyME':'Persona natural')+'"><button class="btn sm sec" style="width:auto;margin:0 0 0 .5rem" onclick="go(\'premium\',{tipo:\''+T+'\'})">Cambiar</button></div>'
+ +'<div style="display:flex;gap:.6rem"><div style="flex:1"><label for="ci">Inicio del servicio</label><input id="ci" type="date" value="'+hoy+'" min="'+hoy+'" onchange="ctrCalc()"></div><div style="flex:1"><label for="cf">Término del servicio</label><input id="cf" type="date" readonly></div></div>'
+ +'<label for="ctot">Monto total (valor de ejemplo)</label><input id="ctot" readonly>'
+ +'<label>Método de pago</label><div style="display:flex;gap:1rem;flex-wrap:wrap"><label style="font-weight:normal"><input type="radio" name="pm" value="Tarjeta" checked onchange="payToggle()" style="width:auto"> Tarjeta</label><label style="font-weight:normal"><input type="radio" name="pm" value="Transferencia" onchange="payToggle()" style="width:auto"> Transferencia</label><label style="font-weight:normal"><input type="radio" name="pm" value="Cheque" onchange="payToggle()" style="width:auto"> Cheque</label></div>'
+ +'<div id="cardbox" class="card" style="margin-top:.6rem"><b>Tarjeta de crédito o débito</b><label for="cn">Número de tarjeta</label><input id="cn" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242" oninput="this.value=this.value.replace(/\\D/g,\'\').slice(0,19).replace(/(.{4})/g,\'$1 \').trim()"><label for="ct">Nombre del titular</label><input id="ct" autocomplete="off" placeholder="Como aparece en la tarjeta"><div style="display:flex;gap:.6rem"><div style="flex:1"><label for="cv">Vence (MM/AA)</label><input id="cv" inputmode="numeric" placeholder="08/28" oninput="let v=this.value.replace(/\\D/g,\'\').slice(0,4);this.value=v.length>2?v.slice(0,2)+\'/\'+v.slice(2):v"></div><div style="flex:1"><label for="cc">CVV</label><input id="cc" inputmode="numeric" type="password" autocomplete="off" maxlength="4" placeholder="123"></div></div></div>'
+ +'<label style="font-weight:normal;margin-top:1rem"><input type="checkbox" id="cacc" style="width:auto"> Acepto las condiciones del contrato de demostración y autorizo el pago simulado.</label>'
+ +'<button class="btn sec" onclick="fillTest()">Usar datos de prueba</button><button class="btn" id="payb" onclick="doPay()">Firmar y contratar (simulado)</button>',{back:'premium'});setTimeout(()=>{ctrCalc();payToggle()},0);return h};
+function fillTest(){const s=(i,v)=>{if($(i))$(i).value=v};const E=(ctx.tipo||'empresa')==='empresa';s('#kb',E?'Ciberdemo SpA':'Andrés Fonfria Parada');s('#kr',E?'76.086.428-5':'12.345.678-5');s('#kg','Servicios informáticos');s('#kd','Av. Providencia 1234, of. 56');s('#kc','Providencia');s('#km','facturacion@ciberdemo.cl');s('#kt','+56 9 8765 4321');s('#kn','Andrés Fonfria');s('#kk','12.345.678-5');s('#cn','4242 4242 4242 4242');s('#ct','ANDRES FONFRIA');s('#cv','08/29');s('#cc','123');$('#cacc').checked=true;$('#kc').value='Providencia'}
+function doPay(){const v=id=>$(id).value.trim();const met=($('input[name=pm]:checked')||{}).value||'Tarjeta';
+ const E=(ctx.tipo||'empresa')==='empresa',emp=v('#kb'),rut=v('#kr'),dir=v('#kd'),com=v('#kc'),mail=v('#km'),tel=v('#kt').replace(/[^\d]/g,''),rep=E?v('#kn'):'',rrut=E?v('#kk'):'',ini=v('#ci'),n=ctx.n||12;
+ const num=v('#cn'),tit=v('#ct'),exp=v('#cv'),cvv=v('#cc');const m=exp.match(/^(\d{2})\/(\d{2})$/);const nw=new Date();
+ const telOk=/^(56)?9\d{8}$/.test(tel)||/^(56)?2\d{8}$/.test(tel);
+ let err=!emp?(E?'Ingresa la razón social.':'Ingresa tu nombre completo.'):!validRut(rut)?(E?'El RUT de la empresa no es válido.':'El RUT no es válido.'):!dir?'Ingresa la dirección.':!com?'Selecciona la comuna.':!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)?'Ingresa un correo de facturación válido.':!telOk?'El teléfono no es válido (ej.: +56 9 1234 5678).':(E&&!rep)?'Ingresa el representante legal.':(E&&!validRut(rrut))?'El RUT del representante no es válido.':!ini?'Elige la fecha de inicio.':'';
+ if(!err&&met==='Tarjeta')err=!luhn(num)?'El número de tarjeta no es válido.':!tit?'Ingresa el nombre del titular.':!m||+m[1]<1||+m[1]>12?'La fecha de vencimiento debe ser MM/AA.':(2000+ +m[2])*12+ +m[1]<nw.getFullYear()*12+nw.getMonth()+1?'La tarjeta está vencida.':!/^\d{3,4}$/.test(cvv)?'El CVV debe tener 3 o 4 dígitos.':'';
+ if(!err&&!$('#cacc').checked)err='Debes aceptar las condiciones del contrato.';
+ if(err){toast(err);return}
+ const b=$('#payb');b.disabled=true;b.textContent='Procesando contrato de prueba…';
+ setTimeout(()=>{P.on=true;P.tipo=E?'Empresa / PyME':'Persona natural';P.empresa=emp;P.rut=rut;P.rep=rep;P.comuna=com;P.plazo=n;P.inicio=ini;P.termino=$('#cf').value;P.total=PLANES[E?'empresa':'persona'][n];P.metodo=met;
+  P.last4=met==='Tarjeta'?num.replace(/\D/g,'').slice(-4):'';P.marca=met==='Tarjeta'?brand(num):'';P.contrato='CS-'+nw.getFullYear()+'-'+String(Math.floor(1000+Math.random()*9000));
+  P.desde=nw.toLocaleDateString('es-CL');LS.set('af_prem',P);log('Contrato Premium '+P.contrato+' · '+emp);go('premium');toast('Contrato firmado (demostración). Premium activado.')},1200)}
+function addMarca(){const v=$('#mk').value.trim();if(v.length<3){toast('Escribe al menos 3 letras.');return}P.marcas.push(v);LS.set('af_prem',P);render()}
+
+/* ===== Bloqueo con huella o rostro (HU02, experimental) ===== */
+let unlocked=false;
+function b64(b){return btoa(String.fromCharCode(...new Uint8Array(b)))}
+async function enableBio(on){if(!on){S.bio=false;delete S.cid;saveAll();render();return}
+ try{if(!window.PublicKeyCredential||!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))throw 0;
+  const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'AlertaFraude'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:USER?USER.email:'usuario',displayName:'Usuario'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
+  S.bio=true;S.cid=b64(c.rawId);saveAll();render();toast('Bloqueo biométrico activado.')}catch(e){S.bio=false;saveAll();render();toast('Este dispositivo no permite huella o rostro desde la app. Puedes seguir usando el código por correo.')}}
+async function bioUnlock(){try{const id=Uint8Array.from(atob(S.cid),c=>c.charCodeAt(0));await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id}],userVerification:'required',timeout:60000}});unlocked=true;route='scan';render()}catch(e){toast('No se pudo verificar tu huella o rostro.')}}
+V.lock=()=>shell('AlertaFraude Móvil','<div class="hero"><div class="logo" aria-hidden="true">🔒</div><h2>Desbloquea la aplicación</h2><p>Usa tu huella o rostro.</p></div><button class="btn" onclick="bioUnlock()">Desbloquear</button><button class="btn sec" onclick="S.bio=false;saveAll();unlocked=true;go(\'email\');">Usar código por correo</button>',{nonav:1});
+
+/* ===== Panel de analistas ===== */
+V.adminlogin=()=>shell('Panel de analistas','<div class="card"><p>Acceso para analistas de CiberSegura Chile.</p><label for="ae">Correo</label><input id="ae" type="email" value="" placeholder="analista@cibersegura.cl"><label for="ap">Contraseña</label><input id="ap" type="password"><button class="btn" onclick="adminIn()">Ingresar</button><p class="mut">Demostración: analista@cibersegura.cl / alerta2026</p></div>',{back:'more'});
+function adminIn(){if($('#ae').value.trim().toLowerCase()==='analista@cibersegura.cl'&&$('#ap').value==='alerta2026'){adminOn=true;log('Inicio de sesión de analista');go('admin',{tab:'amenazas'})}else toast('Credenciales incorrectas.')}
+V.admin=()=>{if(!adminOn){go('adminlogin');return ''}const tab=ctx.tab||'amenazas';const tabs=[['amenazas','Amenazas'],['reportes','Reportes'],['stats','Estadísticas'],['log','Actividad']];
+ let b='<div>'+tabs.map(t=>'<button class="btn sm '+(tab===t[0]?'':'sec')+'" onclick="go(\'admin\',{tab:\''+t[0]+'\'})">'+t[1]+'</button>').join('')+'</div>';
+ if(tab==='amenazas'){const f=(ctx.f||'').toLowerCase();const rows=DB.filter(d=>!f||(d.valor+d.cat).toLowerCase().includes(f));
+  b+='<input id="af" placeholder="Filtrar…" value="'+esc(ctx.f||'')+'" oninput="ctx.f=this.value;render();$(\'#af\').focus()" style="margin:.5rem 0"><div class="card" style="padding:.5rem;overflow-x:auto"><table><tr><th>Dato</th><th>Categoría</th><th>Rep.</th><th></th></tr>'+rows.map(d=>'<tr><td style="word-break:break-all"><span class="tag">'+d.tipo+'</span><br>'+esc(d.valor)+'</td><td>'+esc(d.cat)+'</td><td>'+d.reportes+'</td><td><button class="btn sm sec" onclick="editThreat('+d.id+')">✎</button><button class="btn sm bad" onclick="delThreat('+d.id+')">🗑</button></td></tr>').join('')+'</table></div>'+
+  '<div class="card"><h3 style="margin-top:0" id="ft">'+(ctx.edit?'Editar amenaza':'Agregar amenaza')+'</h3><label for="at">Tipo</label><select id="at">'+['dominio','telefono','cuenta','correo'].map(t=>'<option '+(ctx.edit&&ctx.edit.tipo===t?'selected':'')+'>'+t+'</option>').join('')+'</select><label for="av">Valor</label><input id="av" value="'+esc(ctx.edit?ctx.edit.valor:'')+'"><label for="ac">Categoría</label><input id="ac" value="'+esc(ctx.edit?ctx.edit.cat:'')+'"><button class="btn" onclick="saveThreat()">Guardar</button></div>'}
+ if(tab==='reportes'){b+=REP.length?REP.map((r,i)=>'<div class="card"><div class="row"><b>'+r.folio+'</b><span class="tag '+(r.estado==='Aprobado'?'seguro':r.estado==='Rechazado'?'fraude':'sospechoso')+'">'+r.estado+'</span></div><p>'+esc(r.tipo)+' · '+esc(r.comuna)+'<br><span style="word-break:break-all">'+esc(r.dato)+'</span></p><p class="mut">'+esc(r.desc||'Sin detalle')+'</p>'+(r.img?'<img src="'+r.img+'" alt="Captura" style="max-width:100%;border-radius:8px">':'')+(r.estado==='Pendiente'?'<button class="btn sm" onclick="modRep('+i+',true)">Aprobar y agregar a la base</button><button class="btn sm sec" onclick="modRep('+i+',false)">Rechazar</button>':'')+'</div>').join(''):'<div class="card"><p>No hay reportes aún. Envía uno desde la pestaña Reportar.</p></div>'}
+ if(tab==='stats'){const by=k=>{const m={};REP.forEach(r=>m[r[k]]=(m[r[k]]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])};const bar=(arr)=>{const mx=Math.max(1,...arr.map(x=>x[1]));return arr.length?arr.map(x=>'<div>'+esc(x[0])+' ('+x[1]+')<div class="bar" style="width:'+(x[1]/mx*100)+'%"></div></div>').join(''):'<p class="mut">Sin datos.</p>'};
+  b+='<div class="card"><h3 style="margin-top:0">Resumen</h3><p>Amenazas en base: <b>'+DB.length+'</b><br>Reportes ciudadanos: <b>'+REP.length+'</b><br>Verificaciones en este equipo: <b>'+HIST.length+'</b></p></div><div class="card"><h3 style="margin-top:0">Reportes por tipo</h3>'+bar(by('tipo'))+'</div><div class="card"><h3 style="margin-top:0">Reportes por comuna</h3>'+bar(by('comuna'))+'</div>'}
+ if(tab==='log'){b+='<div class="card">'+(LOG.length?LOG.map(l=>'<div style="padding:.4rem 0;border-bottom:1px solid var(--line)"><span class="mut">'+l.t+'</span><br>'+esc(l.a)+'</div>').join(''):'<p>Sin actividad.</p>')+'</div>'}
+ b+='<button class="btn sec" onclick="adminOn=false;go(\'more\')">Cerrar sesión</button>';return shell('Panel de analistas',b,{back:'more'})};
+function saveThreat(){const t=$('#at').value,v=$('#av').value.trim().toLowerCase(),c=$('#ac').value.trim();if(!v||!c){toast('Completa valor y categoría.');return}
+  if(ctx.edit){Object.assign(ctx.edit,{tipo:t,valor:t==='telefono'||t==='cuenta'?v.replace(/\D/g,''):v,cat:c});log('Editó amenaza '+v)}else{DB.unshift({id:Date.now(),tipo:t,valor:t==='telefono'||t==='cuenta'?v.replace(/\D/g,''):v,cat:c,fecha:new Date().toLocaleDateString('es-CL'),reportes:0});log('Agregó amenaza '+v)}
+  saveAll();go('admin',{tab:'amenazas'});toast('Guardado.')}
+function editThreat(id){go('admin',{tab:'amenazas',edit:DB.find(d=>d.id===id)});setTimeout(()=>$('#ft')&&$('#ft').scrollIntoView(),50)}
+function delThreat(id){const d=DB.find(x=>x.id===id);ask('¿Eliminar "'+esc(d.valor)+'" de la base de amenazas?',()=>{DB=DB.filter(x=>x.id!==id);log('Eliminó amenaza '+d.valor);saveAll();render()},'Sí, eliminar')}
+function modRep(i,ok){const r=REP[i];r.estado=ok?'Aprobado':'Rechazado';if(ok){const isUrl=/[./]/.test(r.dato)&&!/^[\d\s+]+$/.test(r.dato);let tipo=/@/.test(r.dato)?'correo':/^[\d\s+]+$/.test(r.dato)?(r.dato.replace(/\D/g,'').length>=11?'telefono':'cuenta'):'dominio';let val=r.dato.toLowerCase();if(tipo==='dominio'){try{val=new URL(/^[a-z]+:\/\//.test(val)?val:'https://'+val).hostname}catch(e){}}if(tipo!=='correo'&&tipo!=='dominio')val=val.replace(/\D/g,'');
+  if(!DB.find(d=>d.valor===val))DB.unshift({id:Date.now(),tipo,valor:val,cat:r.tipo+' (reporte ciudadano)',fecha:new Date().toLocaleDateString('es-CL'),reportes:1})}
+  log((ok?'Aprobó ':'Rechazó ')+r.folio);saveAll();render()}
+
+function render(){if(S.bio&&USER&&!USER.guest&&!unlocked&&route!=='email'&&route!=='otp'){route='lock'}const v=V[route];if(!v){route='scan';return render()}const h=v();if(h)$('#app').innerHTML=h;else return;
+  const first=document.querySelector('main input[type=text],main input[type=email]');}
+function flushQueue(){const q=REP.filter(r=>r.estado==='En cola');if(!q.length)return;q.forEach(r=>r.estado='Pendiente');saveAll();toast('Conexión recuperada: se enviaron '+q.length+' reporte(s) en cola.')}
+function syncDB(){if(navigator.onLine){LS.set('af_sync',now())}}
+window.addEventListener('online',()=>{flushQueue();syncDB();render()});
+window.addEventListener('offline',()=>{render();toast('📴 Sin conexión. La app sigue funcionando con la base guardada.')});
+flushQueue();syncDB();
+applyPrefs();render();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+</body>
+</html>
